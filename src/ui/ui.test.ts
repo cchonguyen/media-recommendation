@@ -450,4 +450,10 @@ describe("design system guards", () => {
     expect(lib).toContain("app-cover app-cover--cell");
     expect(lib).toContain('src="https://img.example/h.jpg"');
   });
+
+  it("zooms cover art on hover inside a clipped frame with reduced-motion guard", () => {
+    expect(APP_CSS).toContain(".app-cover>img{transition:transform var(--dur-quick) var(--ease-out)}");
+    expect(APP_CSS).toContain("transform:scale(1.06)");
+    expect(APP_CSS).toContain("prefers-reduced-motion:reduce");
+  });
 });
