@@ -7,7 +7,7 @@ import type { MediaItem } from "../db/schema";
 import { isMediaType, isStatus, isTier } from "../api/validate";
 import { Layout, loadStatusStrip } from "./layout";
 import { Icon } from "./icons";
-import { CriticScore, IconMenu, MEDIA_TYPE_ICON, Missing, STATUS_META, StarRating } from "./controls";
+import { Cover, CriticScore, IconMenu, MEDIA_TYPE_ICON, Missing, STATUS_META, StarRating } from "./controls";
 
 export const PAGE_SIZE = 50;
 
@@ -194,15 +194,25 @@ function TitleInput(props: { i: MediaItem }) {
   );
 }
 
+function TitleCell(props: { i: MediaItem }) {
+  const { i } = props;
+  return (
+    <div class="app-title-cell">
+      <Cover url={i.posterImageUrl} mediaType={i.mediaType} enrichment={i.enrichmentStatus} size="cell" />
+      <TitleInput i={i} />
+    </div>
+  );
+}
+
 function LibraryRow(props: { i: MediaItem }) {
   const { i } = props;
   return (
-    <tr>
+    <tr class="ui-row" data-id={i.id} data-created={i.createdAt}>
       <td class="app-col-type">
         <TypeSelect i={i} />
       </td>
       <td>
-        <TitleInput i={i} />
+        <TitleCell i={i} />
       </td>
       <td>
         <StatusSelect i={i} />
@@ -231,12 +241,12 @@ function ArchiveRow(props: { i: MediaItem }) {
   const { i } = props;
   const review = i.reviewText.length > 80 ? i.reviewText.slice(0, 80) + "…" : i.reviewText;
   return (
-    <tr>
+    <tr class="ui-row" data-id={i.id} data-created={i.createdAt}>
       <td class="app-col-type">
         <TypeSelect i={i} />
       </td>
       <td>
-        <TitleInput i={i} />
+        <TitleCell i={i} />
       </td>
       <td>{i.consumedYear ?? <Missing />}</td>
       <td>{i.completedAt ? i.completedAt.slice(0, 10) : <Missing text="No date yet" />}</td>

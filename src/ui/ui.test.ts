@@ -65,7 +65,7 @@ describe("Now & Next UI", () => {
 describe("AppShell layout", () => {
   it("renders the shell with accent, density, sidebar, tab bar and containers", async () => {
     const html = await (await harness().get("/")).text();
-    for (const s of ['data-accent="azure"', 'data-density="comfortable"', 'class="ui-sidebar"', 'class="ui-tabbar"', 'aria-current="page"', 'id="toasts"', 'id="notices"', "fonts.googleapis.com"]) {
+    for (const s of ['data-accent="azure" data-density="compact"', 'role="radiogroup" aria-label="Density"', 'class="ui-sidebar"', 'class="ui-tabbar"', 'aria-current="page"', 'id="toasts"', 'id="notices"', "fonts.googleapis.com"]) {
       expect(html).toContain(s);
     }
     // The kit CSS itself mentions data-theme selectors, so check the attribute on the tags only.
@@ -432,5 +432,22 @@ describe("design system guards", () => {
     expect(tile).toContain("ui-media app-cover app-cover--row");
     expect(tile).not.toContain("javascript:");
     expect(tile).toContain("<svg");
+  });
+
+  it("anchors every Now & Next row and Library row with cover art or a tile", async () => {
+    const h = harness();
+    await seed(h.db, { id: "a1", title: "Severance", mediaType: "TV", status: "Active", posterImageUrl: "https://img.example/s.jpg" });
+    await seed(h.db, { id: "u1", title: "Dune", mediaType: "Movie", status: "Up Next" });
+    await seed(h.db, { id: "p1", title: "Hades", mediaType: "Game", status: "Paused" });
+    await seed(h.db, { id: "m1", title: "Heat", mediaType: "Movie", status: "Backlog", posterImageUrl: "https://img.example/h.jpg" });
+    const now = await (await h.get("/")).text();
+    expect(now).toContain('class="app-section app-block"');
+    expect(now).toContain('src="https://img.example/s.jpg"');
+    expect((now.match(/app-cover app-cover--row/g) ?? []).length).toBeGreaterThanOrEqual(2);
+    expect(now).toContain('data-id="u1"');
+    const lib = await (await h.get("/library/movies")).text();
+    expect(lib).toContain('<tr class="ui-row" data-id="m1"');
+    expect(lib).toContain("app-cover app-cover--cell");
+    expect(lib).toContain('src="https://img.example/h.jpg"');
   });
 });
