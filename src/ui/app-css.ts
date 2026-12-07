@@ -20,7 +20,9 @@ body{min-height:100dvh}
 .app-form .ui-field{flex:1 1 12rem}
 .app-stack{display:flex;flex-direction:column;gap:var(--space-3);width:100%}
 .app-poster{width:56px;height:84px;object-fit:cover;border-radius:var(--radius-0);flex:none}
-.app-cover{--media-ratio:2 / 3;flex:none;width:var(--cover-w,56px);color:var(--text-muted)}
+.app-cover{--media-ratio:2 / 3;flex:none;width:var(--cover-w,56px);color:var(--text-muted);overflow:hidden}
+.app-cover>img{transition:transform var(--dur-quick) var(--ease-out)}
+.app-cover:hover>img,.app-card-row:hover .app-cover>img,.app-row:hover .app-cover>img,.app-table tbody tr:hover .app-cover>img{transform:scale(1.06)}
 .app-cover>svg{width:40%;height:auto;min-width:14px}
 .app-cover.ui-skeleton{aspect-ratio:2 / 3}
 .app-cover--row{--cover-w:40px}
