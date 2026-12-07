@@ -243,6 +243,35 @@ export const CLIENT_SCRIPT = `
     var pending = sessionStorage.getItem("flash");
     if (pending) { sessionStorage.removeItem("flash"); toast(pending); }
   } catch (e) { /* storage unavailable */ }
+  // ---- Density: Compact by default, Comfortable on request, saved per device. ----
+  function setDensity(d, save) {
+    if (d !== "compact" && d !== "comfortable") return;
+    document.documentElement.setAttribute("data-density", d);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-action="density"]'), function (b) {
+      b.setAttribute("aria-checked", b.getAttribute("data-density") === d ? "true" : "false");
+    });
+    if (save) { try { localStorage.setItem("density", d); } catch (e) { /* storage unavailable */ } }
+  }
+  try { setDensity(localStorage.getItem("density"), false); } catch (e) { /* storage unavailable */ }
+  // ---- Motion: arrival glow for items created since the sweep that reloaded this page. ----
+  try {
+    var since = sessionStorage.getItem("arriveSince");
+    if (since) {
+      sessionStorage.removeItem("arriveSince");
+      var sinceT = new Date(since).getTime();
+      Array.prototype.forEach.call(document.querySelectorAll("[data-created]"), function (n) {
+        var t = new Date(n.getAttribute("data-created")).getTime();
+        if (!isNaN(sinceT) && !isNaN(t) && t >= sinceT) n.classList.add("ui-arrive");
+      });
+    }
+  } catch (e) { /* storage unavailable */ }
+  function flashSaved(el) {
+    var row = el && el.closest ? el.closest("tr, .ui-card") : null;
+    if (!row) return;
+    row.classList.remove("ui-save-flash");
+    void row.offsetWidth;
+    row.classList.add("ui-save-flash");
+  }
   function call(method, url, body, timeoutMs) {
     var ctl = timeoutMs && window.AbortController ? new AbortController() : null;
     var timer = ctl ? setTimeout(function () { ctl.abort(); }, timeoutMs) : null;
@@ -274,7 +303,9 @@ export const CLIENT_SCRIPT = `
     if (!el || el.tagName === "FORM") return;
     var a = el.getAttribute("data-action");
     var id = el.getAttribute("data-id");
-    if (a === "status") {
+    if (a === "density") {
+      setDensity(el.getAttribute("data-density"), true);
+    } else if (a === "status") {
       done(call("POST", "/api/items/" + encodeURIComponent(id) + "/status", { status: el.getAttribute("data-status") }), el);
     } else if (a === "toggle-rate") {
       var f = document.getElementById("rate-" + id);
@@ -282,6 +313,7 @@ export const CLIENT_SCRIPT = `
     } else if (a === "sweep") {
       if (el.disabled) return;
       el.disabled = true;
+      var sweepStart = new Date(Date.now() - 5000).toISOString();
       var tk = toast("Sweeping the inbox... this can take up to a minute.", { sticky: true });
       call("POST", "/api/sweep", undefined, 60000).then(function (r) {
         tk.close();
@@ -301,7 +333,7 @@ export const CLIENT_SCRIPT = `
         if (skip) { notice("info", msg, []); return; }
         toast(msg);
         if (reload) {
-          try { sessionStorage.setItem("flash", msg); } catch (e) { /* storage unavailable */ }
+          try { sessionStorage.setItem("flash", msg); sessionStorage.setItem("arriveSince", sweepStart); } catch (e) { /* storage unavailable */ }
           setTimeout(function () { location.reload(); }, 1200);
         }
       }, function (e) {
@@ -432,7 +464,7 @@ export const CLIENT_SCRIPT = `
   });
   function cellDone(p, el) {
     el.disabled = true;
-    p.then(function () { el.disabled = false; toast("Saved"); }, function (e) {
+    p.then(function () { el.disabled = false; flashSaved(el); toast("Saved"); }, function (e) {
       el.disabled = false;
       notice("bad", e.message, [{ label: "Reload page", run: function () { location.reload(); } }]);
     });

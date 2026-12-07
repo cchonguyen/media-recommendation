@@ -56,6 +56,29 @@ export function Pill(props: {
   );
 }
 
+/**
+ * The picture that anchors a row or card: poster or cover art when enrichment found it,
+ * a skeleton while enrichment is still pending, and a media-type tile otherwise.
+ */
+export function Cover(props: { url: string; mediaType: string; enrichment?: string; size?: "card" | "row" | "cell" }) {
+  const size = props.size ?? "card";
+  const cls = size === "card" ? "app-cover" : `app-cover app-cover--${size}`;
+  const url = /^https?:\/\//i.test(props.url) ? props.url : "";
+  if (url) {
+    return (
+      <span class={`ui-media ${cls}`}>
+        <img src={url} alt="" loading="lazy" referrerpolicy="no-referrer" />
+      </span>
+    );
+  }
+  if (props.enrichment === "PENDING") return <span class={`ui-skeleton ${cls}`} aria-hidden="true" />;
+  return (
+    <span class={`ui-media ${cls}`} aria-hidden="true">
+      <Icon name={MEDIA_TYPE_ICON[props.mediaType] ?? "film"} />
+    </span>
+  );
+}
+
 export function Missing(props: { text?: string }) {
   return <span class="ui-missing">{props.text ?? "Not known yet"}</span>;
 }

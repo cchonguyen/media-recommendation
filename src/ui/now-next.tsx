@@ -6,7 +6,7 @@ import { MEDIA_TYPES, TIERS, mediaItems } from "../db/schema";
 import type { MediaItem } from "../db/schema";
 import { isMediaType } from "../api/validate";
 import { Layout, loadStatusStrip } from "./layout";
-import { CriticScore, Field, IconMenu, MEDIA_TYPE_ICON, Missing, Pill, StarRating } from "./controls";
+import { Cover, CriticScore, Field, IconMenu, MEDIA_TYPE_ICON, Missing, Pill, StarRating } from "./controls";
 import { Icon } from "./icons";
 import { createLibraryRoutes } from "./library";
 import { createListsUiRoutes } from "./lists";
@@ -44,10 +44,6 @@ export function daysAgo(iso: string, now: Date): number {
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return 0;
   return Math.max(0, Math.floor((now.getTime() - t) / 86_400_000));
-}
-
-function safeImg(url: string): string | null {
-  return /^https?:\/\//i.test(url) ? url : null;
 }
 
 function StatusButton(props: { id: string; status: string; label: string; icon?: "play" | "pause"; ghost?: boolean }) {
@@ -92,10 +88,9 @@ function RateForm(props: { id: string; action: "complete" | "rate"; label: strin
 
 function ActiveCard(props: { item: MediaItem }) {
   const i = props.item;
-  const img = safeImg(i.posterImageUrl);
   return (
-    <article class="ui-card app-card-row">
-      {img ? <img class="app-poster" src={img} alt="" loading="lazy" width="56" height="84" /> : null}
+    <article class="ui-card app-card-row" data-id={i.id} data-created={i.createdAt}>
+      <Cover url={i.posterImageUrl} mediaType={i.mediaType} enrichment={i.enrichmentStatus} />
       <div class="app-card-body">
         <strong>{i.title}</strong>
         <div class="app-facts">
@@ -118,7 +113,8 @@ function ActiveCard(props: { item: MediaItem }) {
 function UpNextRow(props: { item: MediaItem }) {
   const i = props.item;
   return (
-    <div class="ui-card app-row">
+    <div class="ui-card app-row ui-row" data-id={i.id} data-created={i.createdAt}>
+      <Cover url={i.posterImageUrl} mediaType={i.mediaType} enrichment={i.enrichmentStatus} size="row" />
       <div class="app-row__title">{i.title}</div>
       <Pill icon={MEDIA_TYPE_ICON[i.mediaType]}>{i.mediaType}</Pill>
       <span class="ui-data">{i.releaseAccessDisplay}</span>
@@ -168,7 +164,7 @@ export function createUiRoutes(options: { now?: () => Date } = {}) {
     const filtered = Boolean(type || streaming || time);
     return c.html(
       <Layout active="now" status={status} title="Now & Next" heading="Now & Next">
-        <section class="app-section" aria-labelledby="h-active">
+        <section class="app-section app-block" aria-labelledby="h-active">
           <h2 class="ui-display app-h2" id="h-active">
             Active
           </h2>
@@ -192,7 +188,8 @@ export function createUiRoutes(options: { now?: () => Date } = {}) {
           ) : (
             <div class="app-list">
               {paused.map((i) => (
-                <div class="ui-card app-row">
+                <div class="ui-card app-row ui-row" data-id={i.id} data-created={i.createdAt}>
+                  <Cover url={i.posterImageUrl} mediaType={i.mediaType} enrichment={i.enrichmentStatus} size="row" />
                   <div class="app-row__title">{i.title}</div>
                   <Pill icon={MEDIA_TYPE_ICON[i.mediaType]}>{i.mediaType}</Pill>
                   <span class="ui-data ui-muted">{`paused ${daysAgo(i.lastStatusChangeAt, now)} days ago`}</span>
@@ -266,8 +263,9 @@ export function createUiRoutes(options: { now?: () => Date } = {}) {
           ) : (
             <div class="app-list">
               {pending.map((i) => (
-                <div class="ui-card app-stack">
+                <div class="ui-card app-stack" data-id={i.id} data-created={i.createdAt}>
                   <div class="app-row">
+                    <Cover url={i.posterImageUrl} mediaType={i.mediaType} enrichment={i.enrichmentStatus} size="row" />
                     <div class="app-row__title">{i.title}</div>
                     <Pill icon={MEDIA_TYPE_ICON[i.mediaType]}>{i.mediaType}</Pill>
                   </div>

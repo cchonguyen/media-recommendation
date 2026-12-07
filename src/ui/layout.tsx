@@ -64,7 +64,7 @@ export function Layout(props: { active: string; status: StatusStrip; title?: str
   return (
     <>
       {raw("<!doctype html>")}
-      <html lang="en" data-accent="azure" data-density="comfortable">
+      <html lang="en" data-accent="azure" data-density="compact">
         <head>
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -73,7 +73,7 @@ export function Layout(props: { active: string; status: StatusStrip; title?: str
           <link rel="icon" href={FAVICON_HREF} />
           <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="" />
-          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" />
+          <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,700&family=JetBrains+Mono:wght@400;500&display=swap" />
           <style>{raw(STYLES)}</style>
         </head>
         <body>
@@ -117,6 +117,16 @@ export function Layout(props: { active: string; status: StatusStrip; title?: str
                     <Icon name="refresh-cw" />
                     Sweep Inbox Now
                   </button>
+                  <div class="ui-segmented app-density" role="radiogroup" aria-label="Density">
+                    <button type="button" class="ui-segmented__opt" role="radio" aria-checked="true" data-action="density" data-density="compact">
+                      <Icon name="check" size={14} />
+                      Compact
+                    </button>
+                    <button type="button" class="ui-segmented__opt" role="radio" aria-checked="false" data-action="density" data-density="comfortable">
+                      <Icon name="check" size={14} />
+                      Comfortable
+                    </button>
+                  </div>
                   <span class="ui-data" id="last-backup">Last backup: {formatSync(status.lastBackup)}</span>
                   <button type="button" class="ui-btn" data-action="backup">
                     <Icon name="download" />
