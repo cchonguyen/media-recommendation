@@ -2,10 +2,13 @@
 
 ## Identity
 - Accent: `azure`.
-- Density: `comfortable`.
+- Density: `compact` by default, with a Compact/Comfortable toggle in the status strip saved per device.
 - Voice warmth: `plain`.
 - Theme: dark first, follows the device. No `theme-lock`.
-- Display face: Newsreader through `--font-display` (kit default, restated in `app-css.ts`). Loaded on the private app only.
+- Display face: Newsreader through `--font-display` (kit default, restated in `app-css.ts`), set bold at display size (600, italics 700). Loaded on the private app only.
+- Colour identity: azure stays. The 2026-12-07 playbook refresh changed structure, corners, fills, anchors and motion only, not the palette (Charlie rejected a palette swap on another site the same day). The proposed Orange family is not adopted.
+- Anchors: every row and card leads with its poster or cover art (`Cover`). While enrichment is pending it shows a skeleton; with no art it shows a media-type tile.
+- Motion: kit defaults (button lift and press, menu pop, toast rise, row hover fill, art zoom 4%), plus save flash after an in-place edit and an arrival glow on items new since the last sweep. All off under reduced motion.
 
 ## States
 | State | Icon | Tone |
@@ -36,3 +39,4 @@
 - (f) Tables stay dense inside a scroll box, because the data is tabular.
 - (g) Kit CSS is copied into a generated TS module, because a Worker cannot read files at run time (the drift test guards it).
 - (h) One primary button per view, so Sweep and Backup are plain buttons.
+- (i) No colour bands. The Active section on Now & Next is a solid `mid` block (the azure mid-tone) instead, because the band colours would replace the app's azure identity.

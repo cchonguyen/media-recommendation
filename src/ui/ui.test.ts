@@ -6,7 +6,8 @@ import { createUiRoutes } from "./now-next";
 import { setCachedValue } from "../google/token";
 import { CLIENT_SCRIPT } from "./client";
 import { STYLES } from "./styles";
-import { parseCriticScore } from "./controls";
+import { APP_CSS } from "./app-css";
+import { Cover, parseCriticScore } from "./controls";
 import { readFileSync } from "node:fs";
 
 const NOW = new Date("2026-07-10T12:00:00Z");
@@ -409,5 +410,27 @@ describe("design system guards", () => {
     const libHtml = await (await h.get("/library/books")).text();
     expect(nowHtml).toContain('<strong class="app-score__val">7.8</strong><span class="app-score__denom"> / 10</span></span><span class="app-score__src">TMDB</span>');
     expect(libHtml).toContain('<strong class="app-score__val">4.5</strong><span class="app-score__denom"> / 5</span></span><span class="app-score__src">OL</span>');
+  });
+
+  it("playbook refresh: square corners and soft solid status, no coloured hairline", () => {
+    expect(STYLES).toContain(".app-poster{width:56px;height:84px;object-fit:cover;border-radius:var(--radius-0)");
+    expect(STYLES).toContain(".app-status-select{border-color:transparent;color:var(--text)}");
+    for (const tone of ["good", "warn", "bad"]) {
+      expect(STYLES).not.toMatch(new RegExp(`app-status-select--${tone}\\{[^}]*border-color:var\\(--${tone}\\)`));
+      expect(STYLES).not.toMatch(new RegExp(`app-status-select--${tone}\\{[^}]*color:var\\(--${tone}\\)`));
+    }
+    expect(APP_CSS).not.toMatch(/border-radius:var\(--radius-(card|control|pill|dialog)\)/);
+  });
+
+  it("Cover shows art, a skeleton while pending, or a media-type tile", () => {
+    const art = String(Cover({ url: "https://img.example/p.jpg", mediaType: "Movie", size: "cell" }));
+    expect(art).toContain('class="ui-media app-cover app-cover--cell"');
+    expect(art).toContain('src="https://img.example/p.jpg"');
+    const pending = String(Cover({ url: "", mediaType: "Book", enrichment: "PENDING" }));
+    expect(pending).toContain("ui-skeleton app-cover");
+    const tile = String(Cover({ url: "javascript:alert(1)", mediaType: "Book", enrichment: "DONE", size: "row" }));
+    expect(tile).toContain("ui-media app-cover app-cover--row");
+    expect(tile).not.toContain("javascript:");
+    expect(tile).toContain("<svg");
   });
 });
