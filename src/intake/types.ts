@@ -11,6 +11,11 @@ export interface IntakeEnv {
   AI?: AiBinding;
   GEMINI_API_KEY?: string;
   GEMINI_MODEL?: string;
+  /** Secret. When set, free-form lines go to Claude first. */
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_MODEL?: string;
+  /** Optional Cloudflare AI Gateway URL ending in /anthropic. Defaults to api.anthropic.com. */
+  ANTHROPIC_BASE_URL?: string;
   GOOGLE_SERVICE_ACCOUNT_EMAIL?: string;
   GOOGLE_PRIVATE_KEY?: string;
   INBOX_DOC_ID?: string;

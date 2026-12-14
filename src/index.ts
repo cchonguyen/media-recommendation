@@ -28,6 +28,9 @@ export type Env = {
   INBOX_DOC_ID?: string;
   BACKUP_SHEET_ID?: string;
   GEMINI_MODEL?: string;
+  ANTHROPIC_API_KEY?: string;
+  ANTHROPIC_MODEL?: string;
+  ANTHROPIC_BASE_URL?: string;
 };
 
 export const app = new Hono<{ Bindings: Env }>();
