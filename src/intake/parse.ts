@@ -1,3 +1,4 @@
+import { parseLinesWithClaude } from "./claude";
 import { parseLinesWithGemini, GeminiError, type ParseInput, type ParsedItem } from "./gemini";
 import { parseStructuredLine } from "./structured";
 import { parseLinesWithWorkersAI } from "./workers-ai";
@@ -22,7 +23,7 @@ function withWorkersAi(e: unknown, waDiag: string): unknown {
   return new GeminiError(e.message, e.status, detail);
 }
 
-async function parseWithModels(input: ParseInput): Promise<ParseResult> {
+async function parseWithFallbacks(input: ParseInput): Promise<ParseResult> {
   if (!input.env.AI) return parseLinesWithGemini(input);
   let out: ParseResult;
   try {
@@ -44,6 +45,30 @@ async function parseWithModels(input: ParseInput): Promise<ParseResult> {
     return await parseLinesWithGemini({ ...input, maxRetries: 0 });
   } catch (ge) {
     throw withWorkersAi(ge, out.diag ?? "");
+  }
+}
+
+/**
+ * Claude first when ANTHROPIC_API_KEY is set. Any failure or empty result falls through to the
+ * Workers AI and Gemini chain, and the Claude reason is kept in the diag and in a thrown error.
+ */
+async function parseWithModels(input: ParseInput): Promise<ParseResult> {
+  if (!input.env.ANTHROPIC_API_KEY) return parseWithFallbacks(input);
+  let claudeNote: string;
+  try {
+    const out = await parseLinesWithClaude({ lines: input.lines, env: input.env, fetchImpl: input.fetchImpl, budget: input.budget });
+    if (out.items.length > 0 || input.lines.length === 0) return out;
+    claudeNote = `${out.diag}; trying other parsers`;
+  } catch (e) {
+    if (!(e instanceof GeminiError)) throw e;
+    console.warn("Claude parse failed, falling back:", e.message);
+    claudeNote = `${e.message}; trying other parsers`;
+  }
+  try {
+    const out = await parseWithFallbacks(input);
+    return { ...out, diag: [claudeNote, out.diag].filter(Boolean).join("; ") };
+  } catch (e) {
+    throw withWorkersAi(e, claudeNote);
   }
 }
 
