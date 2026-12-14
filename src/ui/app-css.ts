@@ -100,5 +100,7 @@ html[data-density="compact"] .app-cover--row{--cover-w:32px}
 .share-foot{max-width:44rem;margin:0 auto;padding:var(--space-4);border-top:1px solid var(--line);color:var(--text-muted);font-size:13px;line-height:19px}
 @media (min-width:640px){.app-subnav a.ui-pill,.app-table th a,.app-row__title a{min-height:var(--touch-desktop)}.app-star{width:20px;height:var(--control-h-compact)}}
 @media (max-width:639px){.ui-toasts{bottom:calc(var(--space-4) + 56px + env(safe-area-inset-bottom,0px))}}
+.ui-icon-btn{font:inherit}
+a.ui-btn--ghost[href="/lists"]{margin-inline-start:calc(-1 * var(--space-4))}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 `;
