@@ -12,6 +12,7 @@ import type { AiBinding } from "./intake/types";
 import { runGrooming } from "./grooming";
 import { createShareRoutes } from "./share";
 import { createUiRoutes } from "./ui/now-next";
+import { csrfGuard, securityHeaders } from "./security";
 
 export type Env = {
   DB: D1Database;
@@ -32,6 +33,8 @@ export type Env = {
 
 export const app = new Hono<{ Bindings: Env }>();
 
+app.use("*", securityHeaders);
+app.use("*", csrfGuard);
 app.get("/health", (c) => c.json({ ok: true }));
 app.route("/", createIntakeRoutes());
 app.route("/api", createApiRoutes());
