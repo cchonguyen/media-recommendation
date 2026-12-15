@@ -5,7 +5,7 @@
 
 ## Project
 - Personal Media Recommendation Tracker & Archive (IDEA-003). Full contract: `.spec/SYSTEM_SPEC.md`.
-- Stack: Cloudflare Workers Free (TypeScript, ESM, cron), D1 via Drizzle ORM, Hono with `hono/jsx`, Google Docs and Sheets REST, Gemini Flash, TMDB, OMDb, IGDB, Google Books, iTunes.
+- Stack: Cloudflare Workers Free (TypeScript, ESM, cron), D1 via Drizzle ORM, Hono with `hono/jsx`, Google Docs and Sheets REST, intake parsing by Claude (optional, via AI Gateway) then Workers AI then Gemini Flash, TMDB, OMDb, IGDB, Google Books, iTunes.
 - Deploys run only in GitHub Actions on merge to `main` (`.github/workflows/deploy.yml`). Never run `wrangler deploy` locally.
 
 ## Work Mode
